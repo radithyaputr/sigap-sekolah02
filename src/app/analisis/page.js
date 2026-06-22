@@ -23,7 +23,7 @@ function AnalisisContent() {
   const searchParams = useSearchParams();
   const studentIdParam = searchParams.get('id');
   
-  const { model, dataset, predict, explain, getRecommendations } = useML();
+  const { dataset, predict, explain, getRecommendations } = useML();
   const [selectedId, setSelectedId] = useState('');
   const [siswa, setSiswa] = useState(null);
   const [prediction, setPrediction] = useState(null);
@@ -49,20 +49,32 @@ function AnalisisContent() {
   }, [studentIdParam, dataset, sortedStudents]);
 
   useEffect(() => {
-    if (selectedId && dataset && model) {
-      const s = dataset.find(d => d.id.toString() === selectedId);
-      if (s) {
+    let cancelled = false;
+
+    async function runAnalysis() {
+      if (selectedId && dataset.length > 0) {
+        const s = dataset.find((d) => d.id.toString() === selectedId);
+        if (!s) return;
+
         setSiswa(s);
-        const pred = predict(s);
-        setPrediction(pred);
-        const expl = explain(s);
-        setExplanations(expl);
-        setRecommendations(getRecommendations(expl, s));
         setIsSaved(false);
         setCatatan('');
+
+        const pred = await predict(s);
+        if (cancelled || !pred) return;
+
+        setPrediction(pred);
+        const expl = await explain(s);
+        if (cancelled) return;
+
+        setExplanations(expl);
+        setRecommendations(getRecommendations(expl, s));
       }
     }
-  }, [selectedId, dataset, model, predict, explain, getRecommendations]);
+
+    runAnalysis();
+    return () => { cancelled = true; };
+  }, [selectedId, dataset, predict, explain, getRecommendations]);
 
   const handleSaveValidation = (e) => {
     e.preventDefault();
@@ -96,7 +108,13 @@ function AnalisisContent() {
     return null;
   };
 
-  if (!siswa || !prediction) return <div className="main-content">Memuat data analisis...</div>;
+  if (!siswa || !prediction) {
+    return (
+      <main className={`main-content ${styles.main}`}>
+        <div className="loading-inline">Memuat data analisis...</div>
+      </main>
+    );
+  }
 
   return (
     <main className={`main-content ${styles.main}`}>

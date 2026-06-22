@@ -15,8 +15,9 @@ import {
 import styles from './Sandbox.module.css';
 
 export default function Sandbox() {
-  const { 
-    model, metrics, isTraining, trainingProgress, dataset, retrain, weights, predict, featureImportance
+  const {
+    modelReady, metrics, isTraining, trainingProgress, dataset, retrain, weights, predict,
+    featureImportance, loadFeatureImportance,
   } = useML();
 
   // Slider States
@@ -48,21 +49,26 @@ export default function Sandbox() {
   };
 
   // Handle Live Predict
-  const handleLivePredict = (e) => {
+  const handleLivePredict = async (e) => {
     e?.preventDefault();
-    if (model) {
-      const result = predict(testForm);
-      setLivePrediction(result);
+    if (modelReady) {
+      const result = await predict(testForm);
+      if (result) setLivePrediction(result);
     }
   };
 
-  // Run live predict initially if model exists
   useEffect(() => {
-    if (model && !livePrediction) {
+    if (modelReady && featureImportance.length === 0) {
+      loadFeatureImportance();
+    }
+  }, [modelReady, featureImportance.length, loadFeatureImportance]);
+
+  useEffect(() => {
+    if (modelReady && !livePrediction) {
       handleLivePredict();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model]);
+  }, [modelReady]);
 
   return (
     <div className="app-layout">

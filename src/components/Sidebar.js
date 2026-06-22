@@ -68,8 +68,9 @@ export default function Sidebar() {
             <span className={styles.accuracyBadge}>{metrics.accuracy}%</span>
           </div>
         ) : (
-          <div className={styles.statusError}>
-            <span>Error</span>
+          <div className={styles.statusTraining}>
+            <div className={styles.pulsingDot} />
+            <span>Menunggu model...</span>
           </div>
         )}
       </div>

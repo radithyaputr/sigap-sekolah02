@@ -19,7 +19,7 @@ import styles from './Dashboard.module.css';
 
 export default function Dashboard() {
   const router = useRouter();
-  const { model, isTraining, trainingProgress, dataset, metrics } = useML();
+  const { dataset, metrics, addStudent } = useML();
   const [stats, setStats] = useState({ total: 0, aman: 0, waspada: 0, berisiko: 0 });
   const [trendData, setTrendData] = useState([]);
   const [topRisiko, setTopRisiko] = useState([]);
@@ -33,42 +33,23 @@ export default function Dashboard() {
     jumlahPelanggaran: 0,
     kondisiEkonomi: 1,
     penerimaKIP: false,
-    nilaiTurun: false
+    nilaiTurun: false,
   });
-  const { addStudent } = useML();
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
-    const added = addStudent(newStudent);
+    const added = await addStudent(newStudent);
     setShowAddModal(false);
-    // Redirect to analysis page for the new student
     router.push(`/analisis?id=${added.id}`);
   };
 
   useEffect(() => {
-    if (dataset) {
+    if (dataset.length > 0) {
       setStats(getStatistics(dataset));
       setTrendData(getTrendData(dataset));
       setTopRisiko(getTopRisiko(dataset, 5));
     }
   }, [dataset]);
-
-  // Loading Screen if training
-  if (isTraining) {
-    return (
-      <div className="loading-screen">
-        <BrainCircuit size={64} className="loading-logo animate-pulse" />
-        <h2 className="loading-logo">Melatih AI Model...</h2>
-        <div className="progress-bar-container loading-progress">
-          <div
-            className="progress-bar-fill"
-            style={{ width: `${trainingProgress.percent}%` }}
-          />
-        </div>
-        <p className="loading-text">{trainingProgress.message}</p>
-      </div>
-    );
-  }
 
   return (
     <div className="app-layout">
@@ -87,7 +68,7 @@ export default function Dashboard() {
             </button>
             <div className="badge-purple">
               <BrainCircuit size={14} />
-              AI Accuracy: {metrics?.accuracy || 0}%
+              {metrics ? `AI Accuracy: ${metrics.accuracy}%` : 'Mode prediksi aktif'}
             </div>
           </div>
         </header>
@@ -103,7 +84,7 @@ export default function Dashboard() {
           <StatCard
             title="Siswa Aman"
             value={stats.aman.toLocaleString()}
-            subtitle={`${((stats.aman / stats.total) * 100).toFixed(1)}% dari total`}
+            subtitle={stats.total > 0 ? `${((stats.aman / stats.total) * 100).toFixed(1)}% dari total` : '0% dari total'}
             icon={ShieldCheck}
             trend="1.2%"
             trendDir="up"
@@ -222,7 +203,7 @@ export default function Dashboard() {
       </main>
 
       {/* Welcome Modal */}
-      {showWelcome && (
+      {showWelcome && metrics && (
         <div className="modal-overlay" onClick={() => setShowWelcome(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className={styles.welcomeModalHeader}>

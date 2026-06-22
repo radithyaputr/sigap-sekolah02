@@ -315,39 +315,51 @@ export function extractFeatures(siswa) {
   ];
 }
 
-// Aggregate statistics
+// Aggregate statistics (cached per dataset reference)
+let _statsCache = { ref: null, result: null };
+
 export function getStatistics(dataset) {
+  if (_statsCache.ref === dataset) return _statsCache.result;
+
   const total = dataset.length;
   const aman = dataset.filter((s) => s.label === 0).length;
   const waspada = dataset.filter((s) => s.label === 1).length;
   const berisiko = dataset.filter((s) => s.label === 2).length;
 
-  return { total, aman, waspada, berisiko };
+  _statsCache = { ref: dataset, result: { total, aman, waspada, berisiko } };
+  return _statsCache.result;
 }
+
+let _trendCache = { ref: null, result: null };
 
 // Get trend data for chart (aggregate over 6 months)
 export function getTrendData(dataset) {
+  if (_trendCache.ref === dataset) return _trendCache.result;
+
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
-  return months.map((bulan, i) => {
-    const avgKehadiran =
-      dataset.reduce((sum, s) => sum + (s.riwayatKehadiran6Bulan?.[i] ?? s.kehadiran), 0) / dataset.length;
-    const berisiko = dataset.filter((s) => {
-      // rough estimate risk per month from attendance history
+  const len = dataset.length;
+  const result = months.map((bulan, i) => {
+    let sumKehadiran = 0;
+    let berisiko = 0;
+    let waspada = 0;
+
+    for (const s of dataset) {
       const keh = s.riwayatKehadiran6Bulan?.[i] ?? s.kehadiran;
-      return keh < 75;
-    }).length;
-    const waspada = dataset.filter((s) => {
-      const keh = s.riwayatKehadiran6Bulan?.[i] ?? s.kehadiran;
-      return keh >= 75 && keh < 85;
-    }).length;
+      sumKehadiran += keh;
+      if (keh < 75) berisiko++;
+      else if (keh < 85) waspada++;
+    }
 
     return {
       bulan,
       berisiko,
       waspada,
-      avgKehadiran: parseFloat(avgKehadiran.toFixed(1)),
+      avgKehadiran: parseFloat((sumKehadiran / len).toFixed(1)),
     };
   });
+
+  _trendCache = { ref: dataset, result };
+  return result;
 }
 
 // Get top N at-risk students sorted by risk score desc

@@ -708,3 +708,92 @@ textarea.input-glass {
   min-height: 80px;
   line-height: 1.5;
 }
+
+/* ---------- Training Banner (non-blocking) ---------- */
+.training-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  font-size: var(--font-size-sm);
+}
+
+.training-banner-icon {
+  color: var(--color-purple);
+  flex-shrink: 0;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.training-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.training-banner-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.training-banner-message {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.training-banner-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  min-width: 80px;
+}
+
+.training-banner-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-purple), var(--color-accent));
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.training-banner-percent {
+  font-weight: 600;
+  color: var(--color-purple);
+  flex-shrink: 0;
+  min-width: 36px;
+  text-align: right;
+}
+
+.training-banner-error {
+  background: rgba(127, 29, 29, 0.95);
+  border-bottom-color: rgba(239, 68, 68, 0.4);
+}
+
+.training-banner-error .training-banner-title {
+  color: #fecaca;
+}
+
+/* Offset main content when banner is visible */
+body:has(.training-banner) .app-layout {
+  padding-top: 52px;
+}
+
+/* ---------- Inline Loading ---------- */
+.loading-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 300px;
+  color: var(--text-secondary);
+}
